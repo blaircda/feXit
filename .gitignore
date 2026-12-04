@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Added
+test.tex
+test_original.tex
+test.pdf
+logs/
