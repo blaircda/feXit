@@ -3,16 +3,18 @@ from dotenv import load_dotenv
 import datetime, argparse, shutil
 from feXit.agent_loop import run_agent_loop
 from feXit.setup import log_event
-from feXit.compile import make_paper
+from feXit.compile import compile_pdf
 from feXit.errors import LaTeXError
 
 load_dotenv()
 
 def main(tex_file):
-    # compile paper in tmp directory
-    # pass failure to latexbot
+    """
+    main feXit function
+    try to build pdf
+    """
     try:
-        make_paper(tex_file)
+        compile_pdf(tex_file)
     except LaTeXError as e:
         try:
             paper_data = {
@@ -26,11 +28,12 @@ def main(tex_file):
             # raise the original error
             raise LaTeXError(new_error)
         else:
-            # latexbot returned 
-            if not fixed: # if fixed is false either no pdf was produced
-                # or latexbot edited after a successful pdf
+            # feXit returned 
+            if not fixed:
+                # if fixed is false either no pdf was produced
+                # or the agent edited after a successful pdf
                 try:
-                    make_paper(tex_file)
+                    compile_pdf(tex_file)
                     print("feXit fixed it")
                     return 0
                 except LaTeXError as e:
@@ -44,7 +47,7 @@ def main(tex_file):
 
 def fix(paper_data):
     """
-    Runs an agent to fix the paper tex_file
+    Runs an agent to fix the paper specified by paper_data
     """
     source = paper_data["source"]
 
@@ -74,7 +77,7 @@ def fix(paper_data):
         else:
             end_reason = "failure"
     except Exception as e:
-        end_reason = f"feXit could not fix due to {type(e).__name__}: {str(e)}"
+        end_reason = f"feXit could not fix it due to {type(e).__name__}: {str(e)}"
         raise LaTeXError(end_reason)
     finally:
         print(totals)

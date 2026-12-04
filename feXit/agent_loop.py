@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from feXit.setup import call, SYS_INSTRUCTIONS, log_event
 from feXit.tools import TOOL_LIST, read_file, edit_file
-from feXit.compile import make_paper
+from feXit.compile import compile_pdf
 
 def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
     """
@@ -114,7 +114,7 @@ def call_function(name, args_json, tex_file, log_file):
             result = edit_file(tex_file, old_string, new_string)
         if name == "build_pdf":
             try:
-                make_paper(tex_file)
+                compile_pdf(tex_file)
                 result = "Success"
             except FileNotFoundError as e:
                 return f"Error: LaTeX source not found. Do not try again!"

@@ -1,2 +1,2 @@
-# fexit
-mini-agent for fixing latex compilation issues
+# feXit 
+mini-agent for fixing LaTeX compilation issues

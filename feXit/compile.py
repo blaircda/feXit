@@ -3,7 +3,7 @@ from pathlib import Path
 from feXit.errors import LaTeXError
 from feXit.paths import ROOT
 
-def make_paper(tex_file):
+def compile_pdf(tex_file):
     """
     Complies tex_file to pdf
     """
