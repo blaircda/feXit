@@ -22,7 +22,7 @@ def main(tex_file):
                 "error": str(e),
                 "log_file_extract": e.log
             }
-            fixed = fix(paper_data)
+            fixed, totals = fix(paper_data)
         except Exception as new_error:
             # something went wrong with feXit
             # raise the original error
@@ -38,8 +38,10 @@ def main(tex_file):
                     return 0
                 except LaTeXError as e:
                     print("feXit fecked it up")
+                    summarise_usage(totals)
                     return 1
             print("feXit fixed it")
+            summarise_usage(totals)
             return 0
     else:
         print("Paper compiles already - no need to feXit")
@@ -50,6 +52,8 @@ def fix(paper_data):
     Runs an agent to fix the paper specified by paper_data
     """
     source = paper_data["source"]
+
+    source_dir = source.resolve().parent
 
     LOGS_DIR = Path("logs")
     
@@ -62,7 +66,7 @@ def fix(paper_data):
     totals = {"input_tokens": 0, "output_tokens": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
 
     copy_tex_file = (f"{source.stem}_original{source.suffix}")
-    shutil.copy(source, copy_tex_file)
+    shutil.copy(source, source_dir / copy_tex_file)
 
     print("*"*50)
     print("Launching feXit agent with message:\n")
@@ -83,7 +87,31 @@ def fix(paper_data):
         print(totals)
         log_event(log_file, "finished", reason=end_reason, **totals)
 
-    return success
+    return success, totals
+
+def summarise_usage(totals):
+
+    text = {
+        "input_tokens": "Input tokens",
+        "output_tokens": "Output tokens",
+        "model_calls": "Model calls",
+        "tool_calls": "Tool calls",
+        "compiles": "LaTeX builds"
+    }
+    
+    for k,v in totals.items():
+        print(f"{text[k]:<10} {v:<10}")
 
 if __name__ == "__main__":
-    main(Path("test.tex"))
+
+    file = Path("files/test.tex")
+
+    file_path = file.resolve()
+    file_name = file.stem + file.suffix
+    file_dir = file.resolve().parent
+
+    print(file_path)
+    print(file_dir)
+    print(file_name)
+
+    main(file_path)

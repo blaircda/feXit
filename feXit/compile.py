@@ -5,8 +5,9 @@ from feXit.paths import ROOT
 
 def compile_pdf(tex_file):
     """
-    Complies tex_file to pdf
+    Compiles tex_file to pdf
     """
+    tex_file_dir = tex_file.resolve().parent
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -47,7 +48,7 @@ def compile_pdf(tex_file):
             if log_file.is_file():
                 #target = get_unique( FAILED_DIR / f"{papername}.log" )
                 #shutil.copy(log_file, target) # make one copy of the failure for our records
-                shutil.copy(log_file, ROOT ) # make a copy to try to fix
+                shutil.copy(log_file, tex_file_dir ) # make a copy to try to fix
 
                 log_message = extract_error_from_log(log_file)
                 err.log = log_message
@@ -57,7 +58,7 @@ def compile_pdf(tex_file):
         else:
             print(f"Building paper {tex_file} succeeded")
             for f in [ f"{tex_file.stem}.tex", f"{tex_file.stem}.pdf"]:
-                shutil.copy(tmp / f, ROOT)
+                shutil.copy(tmp / f, tex_file_dir)
 
 def extract_error_from_log(logfile):
 
