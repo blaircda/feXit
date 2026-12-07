@@ -28,28 +28,32 @@ def main():
 
     if tex_file.suffix != ".tex":
         sys.exit(f"{tex_file} is not a .tex file")
-
-    model = args.model
-    if model is not None:
-        try:
-            check_model_exists(model)
-        except openai.NotFoundError as e:
-            sys.exit(f"Model {model} not found")
-        except openai.APIError as e:
-            sys.exit(str(e))
-    else:
-        model = "openrouter/free"
     
     try:
+        # check if the tex file is actually ok
         compile_pdf(tex_file)
     except LaTeXError as e:
+        # if not grab the error details
         try:
             paper_data = {
                 "source": tex_file,
                 "error": str(e),
                 "log_file_extract": e.log
             }
-            fixed, totals = fix(paper_data)
+
+            # now set the model to use and exit if not present
+            model = args.model
+            if model is not None:
+                try:
+                    check_model_exists(model)
+                except openai.NotFoundError as e:
+                    sys.exit(f"Model {model} not found")
+                except openai.APIError as e:
+                    sys.exit(str(e))
+            else:
+                # default model choice
+                model = "openrouter/free"
+            fixed, totals = fix(paper_data, model)
         except Exception as new_error:
             # something went wrong with feXit
             print("feXit fecked it up")
@@ -76,7 +80,7 @@ def main():
         print("Paper compiles already - no need to feXit")
         return 0
 
-def fix(paper_data):
+def fix(paper_data, model_slug):
     """
     Runs an agent to fix the paper specified by paper_data
     """
@@ -98,14 +102,14 @@ def fix(paper_data):
 
     print("*"*50)
     print("feXit launching agent with message:\n")
-    start = f"Please fix the error in the LaTeX file. The error message from the build pdf function was:\n{paper_data['error']}\nThe relevant part of the .log file was:\n{paper_data['log_file_extract']}"
+    start = f"Please fix the error in the LaTeX file. The error message from the build_pdf function was:\n{paper_data['error']}\nThe relevant part of the .log file was:\n{paper_data['log_file_extract']}"
     print(start)
     print()
     print("*"*50)
     print()
     try:
         messages.append({"role": "user", "content": start})
-        success, totals = run_agent_loop(messages, paper_data, totals, log_file)   # runs the tool loop
+        success, totals = run_agent_loop(model_slug, messages, paper_data, totals, log_file)   # runs the tool loop
         if success:
             end_reason = "success"
         else:
@@ -121,13 +125,15 @@ def fix(paper_data):
 def summarise_usage(totals):
 
     text = {
-        "input_tokens": "Input tokens",
-        "output_tokens": "Output tokens",
+        "total_input_tokens": "Total input tokens",
+        "total_output_tokens": "Total output tokens",
         "model_calls": "Model calls",
         "tool_calls": "Tool calls",
         "compiles": "LaTeX builds"
     }
-    
+
+    print()
+    print("*"*50)
     for k,v in totals.items():
         print(f"{text[k]:<10} {v:<10}")
 

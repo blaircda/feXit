@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import openai
 from fexit.errors import LaTeXError
 
+# deprecated
 MODEL = {
     "slug": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL"
 }
@@ -24,12 +25,12 @@ def client():
       api_key=os.getenv("OPENROUTER_API_KEY"),
     )
 
-def call(system, messages, tools, log_file):
+def call(model_slug, system, messages, tools, log_file):
     """
     Call LLM via API
     """
     kwargs = {
-        "model": MODEL["slug"],
+        "model": model_slug,
         "max_output_tokens": 96000,
         "instructions": SYS_INSTRUCTIONS,
         "input": messages

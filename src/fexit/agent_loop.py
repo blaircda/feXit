@@ -5,8 +5,9 @@ from fexit.tools import TOOL_LIST, read_file, edit_file
 from fexit.compile import compile_pdf
 from fexit.errors import LaTeXError
 
-def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
+def run_agent_loop(model_slug, messages, paper_data, totals, log_file, max_iterations = 50):
     """
+    agent loop
     """    
     usage = None
     system = SYS_INSTRUCTIONS
@@ -18,7 +19,7 @@ def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
     for step in range(1,max_iterations+1):
         print(f"\nTurn {step}")
 
-        output, output_text, usage = call(system, messages, tools if step < max_iterations else None, log_file)
+        output, output_text, usage = call(model_slug, system, messages, tools if step < max_iterations else None, log_file)
         # no tools on last step so that cannot finish on unseen tool calls
         totals["model_calls"] += 1
 
@@ -68,10 +69,14 @@ def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
 
         if tool_outputs:
             messages.extend(tool_outputs)
+        print(totals)
     log_event(log_file, "error", error="Max iterations")
     return success, totals
 
 def append_output(messages, output):
+    """
+    append output to message history
+    """
     for item in output:
         if item.type == "function_call":
             messages.append({
@@ -89,13 +94,13 @@ def append_output(messages, output):
                 messages.append({"role": "assistant", "content": text})
 
 def call_function(name, args_json, tex_file, log_file):
-
+    """
+    implement tool calls by the model
+    """
     functions = ["read_log_file", "read_tex_file", "edit_tex_file", "build_pdf"]
 
     if name not in functions :
         return f"Error: unknown function {name}. Allowed functions are {', '.join(functions)}"
-
-    #source = paper_data["source"]
 
     tex_logfile = f"{tex_file.stem}.log"
 
@@ -118,9 +123,9 @@ def call_function(name, args_json, tex_file, log_file):
                 compile_pdf(tex_file)
                 result = "Success"
             except FileNotFoundError as e:
-                return f"Error: LaTeX source not found. Do not try again!"
+                result = f"Error: LaTeX source not found. Do not try again!"
             except LaTeXError as e:
-                return f"LaTeXError: {str(e)}.\nLogfile extract:\n{e.log}."
+                result = f"LaTeXError: {str(e)}.\nLogfile extract:\n{e.log}."
 
         result_str = result if isinstance(result, str) else json.dumps(result)
     except Exception as e:

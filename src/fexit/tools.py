@@ -9,34 +9,34 @@ TOOL_LIST = [
             "type": "object",
             "properties": {
                 "start": {
-                    "type": "int",
+                    "type": "integer",
                     "description": "Line to start reading from (1-indexed, inclusive)"
                 },
                 "stop": {
-                    "type": "int",
+                    "type": "integer",
                     "description": "Line to stop reading at (1-indexed, inclusive)"
                 },
-                "required": ["start", "stop"]
             },
+            "required": ["start", "stop"]
         },
     },
     {
         "type": "function",
         "name": "read_tex_file",
-        "description": "Read log file from lines start to lines stop, up to max 200 lines.",
+        "description": "Read tex file from lines start to lines stop, up to max 200 lines.",
         "parameters": {
             "type": "object",
             "properties": {
                 "start": {
-                    "type": "int",
+                    "type": "integer",
                     "description": "Line to start reading from (1-indexed, inclusive)"
                 },
                 "stop": {
-                    "type": "int",
+                    "type": "integer",
                     "description": "Line to stop reading at (1-indexed, inclusive)"
                 },
-                "required": ["start", "stop"]
             },
+           "required": ["start", "stop"]
         },
     },
     {
@@ -63,7 +63,7 @@ TOOL_LIST = [
         "name": "build_pdf",
         "description": "Recompile the pdf. Returns the error and log file if unsuccessful.",
         "parameters": {
-            "properties": {},
+            "type": "object", "properties": {}
         },
     },
 ]
