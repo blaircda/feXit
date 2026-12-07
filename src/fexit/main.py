@@ -10,11 +10,37 @@ import openai
 
 load_dotenv()
 
-def main(tex_file):
+def main():
     """
     main fexit function
-    try to build pdf
     """
+
+    # parsing
+    parser = argparse.ArgumentParser()
+    parser.add_argument("file")
+    #parser.add_argument("-q", "--quietly", action = "store_true")
+    parser.add_argument("-m", "--model")
+    args = parser.parse_args()
+
+    tex_file = Path(args.file)
+    if not tex_file.is_file():
+        sys.exit(f"File {tex_file} not found")
+
+    if tex_file.suffix != ".tex":
+        sys.exit(f"{tex_file} is not a .tex file")
+
+    model = args.model
+    if model is not None:
+        try:
+            check_model_exists(model)
+        except openai.NotFoundError as e:
+            sys.exit(f"Model {model} not found")
+        except openai.APIError as e:
+            sys.exit(str(e))
+    else:
+        model = "openrouter/free"
+
+    
     try:
         compile_pdf(tex_file)
     except LaTeXError as e:
@@ -116,26 +142,5 @@ def check_model_exists(model):
 
     
 if __name__ == "__main__":
+    main()
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("file")
-    #parser.add_argument("-q", "--quietly", action = "store_true")
-    parser.add_argument("-m", "--model")
-    args = parser.parse_args()
-
-    file = Path(args.file)
-    if not file.is_file():
-        sys.exit(f"File {file} not found")
-
-    if file.suffix != ".tex":
-        sys.exit(f"{file} is not a .tex file")
-
-    model = args.model
-    try:
-        check_model_exists(model)
-    except openai.NotFoundError as e:
-        sys.exit(f"Model {model} not found")
-    except openai.APIError as e:
-        sys.exit(str(e))
-    else:
-        pass#main(file)

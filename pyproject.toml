@@ -1,0 +1,15 @@
+# 1. How to build the package
+[build-system]
+requires = ["setuptools>=61"]            # what to install before building
+build-backend = "setuptools.build_meta"  # which library actually does the build
+
+# 2. What the package is
+[project]
+name = "feXit"
+version = "0.1.0"
+description = "mini-agent for fixing LaTeX compilation"
+requires-python = ">=3.13"
+dependencies = ["python-dotenv", "openai"]  # runtime dependencies
+
+[project.scripts]                        # command-line entry points
+fexit = "fexit.main:main"
