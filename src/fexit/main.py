@@ -99,7 +99,7 @@ def fix(paper_data, model_slug):
     t = f"{datetime.datetime.now():%Y%m%d-%H%M%S}"
 
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
-    log_file = LOGS_DIR / f"latexbot_{source.stem}_{t}.jsonl"
+    log_file = LOGS_DIR / f"fexit_{source.stem}_{t}.jsonl"
 
     log_event(log_file, "startup")
     messages = []
