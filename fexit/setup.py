@@ -1,9 +1,10 @@
 import os, functools, json
 from datetime import datetime, timezone
 import openai
+from fexit.errors import LaTeXError
 
 MODEL = {
-    "slug": "nvidia/nemotron-3.5-super-vl:free",
+    "slug": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL"
 }
 
 SYS_INSTRUCTIONS = """Fix a LaTeX file that did not compile.
@@ -13,7 +14,7 @@ Use read_tex_file to read the .tex file.
 Use edit_tex_file to edit the .tex file by string replacement.
 Use build_pdf to attempt to build the pdf.
 
-The pdf is built using `latexmk -pdf -pdflatex=pdflatex -interaction=nonstopmode -no-shell-escape -halt-on-error`. This cannot be changed. Due to these settings, only 1 error at a time will appear in the log file.
+The pdf is built using `pdflatex -interaction=nonstopmode -no-shell-escape -halt-on-error` (via latexmk if present). This cannot be changed. Due to these settings, only 1 error at a time will appear in the log file.
 """
 
 @functools.cache
@@ -40,17 +41,14 @@ def call(system, messages, tools, log_file):
         r = client().responses.create(
             **kwargs
         )
-    except Exception as e:
-        raise 
     #except (openai.BadRequestError, openai.AuthenticationError, openai.PermissionDeniedError, openai.NotFoundError) as e:
     #    # 400, 401, 403, 404
     #    raise ConfigError(f"OpenAI {type(e).__name__}: {e}") from e
     #except (openai.ConflictError, openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError)  as e:
     #    # 409, 429, 5xx, connection errors
     #    raise TransientError(f"OpenAI {type(e).__name__}: {e}") from e
-    #except openai.APIError as e:
-    #    # anything else
-    #    raise GenerationError(f"OpenAI {type(e).__name__}: {e}") from e
+    except openai.APIError as e: # catch all
+        raise 
 
     status = r.status
     usage = {"input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens, "reported_cost": getattr(r.usage, "cost", None)} 
@@ -63,14 +61,14 @@ def call(system, messages, tools, log_file):
             reason = f"{r.error.code}: {r.error.message}"
         else:
             reason = "unknown"
-        #raise OutputError(f"OpenAI response not completed: status {status}, reason {reason}", usage = usage)
+        raise Exception(f"Response not completed: status {status}, reason {reason}")#, usage = usage)
         
     return r.output, r.output_text, r.usage
 
 def to_jsonable(obj):
     if hasattr(obj, "model_dump"):                # any Pydantic object
         return obj.model_dump(mode="json", exclude_none=True)
-    return str(obj)                               # last resort: never crash logging
+    return str(obj)                               # last resort
 
 def log_event(file, event, **data):
     record = {"t": datetime.now(timezone.utc).isoformat(), "event": event, **data}

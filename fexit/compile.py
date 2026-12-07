@@ -63,7 +63,6 @@ def compile_pdf(tex_file):
             try:
                 rc, std_out, std_err = run_command(command, tmp, tex_env, 60)
             except subprocess.TimeoutExpired as e:
-                #save_failure(source, papername, "build_timeout")
                 raise LaTeXError("Building pdf failed: timed out after 60s") from e
                
             if rc != 0:
@@ -71,13 +70,9 @@ def compile_pdf(tex_file):
                 log_file = tmp / f"{tex_file.stem}.log"
     
                 if log_file.is_file():
-                    #target = get_unique( FAILED_DIR / f"{papername}.log" )
-                    #shutil.copy(log_file, target) # make one copy of the failure for our records
                     shutil.copy(log_file, tex_file_dir ) # make a copy to try to fix
                     log_message = extract_error_from_log(log_file)
                     err.log = log_message
-                #save_failure(source, papername, None)
-                #save_fix(source, papername)
                 raise err
             else:
                 print(f"Building {tex_file} to pdf succeeded")

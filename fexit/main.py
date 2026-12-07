@@ -25,9 +25,10 @@ def main(tex_file):
             }
             fixed, totals = fix(paper_data)
         except Exception as new_error:
-            # something went wrong with fexit
-            # raise the original error
-            raise LaTeXError(new_error)
+            # something went wrong with feXit
+            print("feXit fecked it up")
+            print(str(new_error))
+            return 1
         else:
             # fexit returned 
             if not fixed:
@@ -37,8 +38,9 @@ def main(tex_file):
                     compile_pdf(tex_file)
                     print("feXit fixed it")
                     return 0
-                except LaTeXError as e:
+                except LaTeXError as e_again:
                     print("feXit fecked it up")
+                    print(str(e_again))
                     summarise_usage(totals)
                     return 1
             print("feXit fixed it")
@@ -69,9 +71,11 @@ def fix(paper_data):
     shutil.copy(source, source_dir / copy_tex_file)
 
     print("*"*50)
-    print("Launching fexit agent with message:\n")
+    print("feXit launching agent with message:\n")
     start = f"Please fix the error in the LaTeX file. The error message from the build pdf function was:\n{paper_data['error']}\nThe relevant part of the .log file was:\n{paper_data['log_file_extract']}"
     print(start)
+    print()
+    print("*"*50)
     print()
     try:
         messages.append({"role": "user", "content": start})
@@ -81,10 +85,9 @@ def fix(paper_data):
         else:
             end_reason = "failure"
     except Exception as e:
-        end_reason = f"fexit could not fix it due to {type(e).__name__}: {str(e)}"
+        end_reason = f"{type(e).__name__}: {str(e)}"
         raise LaTeXError(end_reason)
     finally:
-        print(totals)
         log_event(log_file, "finished", reason=end_reason, **totals)
 
     return success, totals
