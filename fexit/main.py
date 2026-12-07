@@ -1,16 +1,17 @@
 from pathlib import Path
 from dotenv import load_dotenv
-import datetime, argparse, shutil
-from feXit.agent_loop import run_agent_loop
-from feXit.setup import log_event
-from feXit.compile import compile_pdf
-from feXit.errors import LaTeXError
+import datetime, argparse, shutil, sys
+from fexit.agent_loop import run_agent_loop
+from fexit.setup import log_event
+from fexit.compile import compile_pdf
+from fexit.errors import LaTeXError
+from fexit.paths import LOGS_DIR
 
 load_dotenv()
 
 def main(tex_file):
     """
-    main feXit function
+    main fexit function
     try to build pdf
     """
     try:
@@ -24,11 +25,11 @@ def main(tex_file):
             }
             fixed, totals = fix(paper_data)
         except Exception as new_error:
-            # something went wrong with feXit
+            # something went wrong with fexit
             # raise the original error
             raise LaTeXError(new_error)
         else:
-            # feXit returned 
+            # fexit returned 
             if not fixed:
                 # if fixed is false either no pdf was produced
                 # or the agent edited after a successful pdf
@@ -55,11 +56,10 @@ def fix(paper_data):
 
     source_dir = source.resolve().parent
 
-    LOGS_DIR = Path("logs")
-    
-    LOGS_DIR.mkdir(exist_ok=True)
-    log_file = LOGS_DIR / f"latexbot_{source.stem}.jsonl"
+    t = f"{datetime.datetime.now():%Y%m%d-%H%M%S}"
 
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    log_file = LOGS_DIR / f"latexbot_{source.stem}_{t}.jsonl"
 
     log_event(log_file, "startup")
     messages = []
@@ -69,7 +69,7 @@ def fix(paper_data):
     shutil.copy(source, source_dir / copy_tex_file)
 
     print("*"*50)
-    print("Launching feXit agent with message:\n")
+    print("Launching fexit agent with message:\n")
     start = f"Please fix the error in the LaTeX file. The error message from the build pdf function was:\n{paper_data['error']}\nThe relevant part of the .log file was:\n{paper_data['log_file_extract']}"
     print(start)
     print()
@@ -81,7 +81,7 @@ def fix(paper_data):
         else:
             end_reason = "failure"
     except Exception as e:
-        end_reason = f"feXit could not fix it due to {type(e).__name__}: {str(e)}"
+        end_reason = f"fexit could not fix it due to {type(e).__name__}: {str(e)}"
         raise LaTeXError(end_reason)
     finally:
         print(totals)
@@ -104,14 +104,16 @@ def summarise_usage(totals):
 
 if __name__ == "__main__":
 
-    file = Path("files/test.tex")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("file")
+    #parser.add_argument("-q", "--quietly", action = "store_true")
+    args = parser.parse_args()
 
-    file_path = file.resolve()
-    file_name = file.stem + file.suffix
-    file_dir = file.resolve().parent
+    file = Path(args.file)
+    if not file.is_file():
+        sys.exit(f"File {file} not found")
 
-    print(file_path)
-    print(file_dir)
-    print(file_name)
+    if file.suffix != ".tex":
+        sys.exit(f"{file} is not a .tex file")
 
-    main(file_path)
+    main(file)

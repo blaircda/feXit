@@ -1,8 +1,9 @@
 from pathlib import Path
 import json
-from feXit.setup import call, SYS_INSTRUCTIONS, log_event
-from feXit.tools import TOOL_LIST, read_file, edit_file
-from feXit.compile import compile_pdf
+from fexit.setup import call, SYS_INSTRUCTIONS, log_event
+from fexit.tools import TOOL_LIST, read_file, edit_file
+from fexit.compile import compile_pdf
+from fexit.errors import LaTeXError
 
 def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
     """
