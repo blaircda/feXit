@@ -10,14 +10,13 @@ def build_commands(tex_file, env):
     flags = ["-interaction=nonstopmode", "-no-shell-escape", "-halt-on-error"]
     path = env.get("PATH")
     
-    if shutil.which("latexmkNOT") and shutil.which("pdflatex"):
+    if shutil.which("latexmk") and shutil.which("pdflatex"):
         return [["latexmk", "-pdf",
                 f"-pdflatex=pdflatex {' '.join(flags)} %O %S",
                 tex_file.name]]
     elif shutil.which("pdflatex"):
         return [["pdflatex", *flags, tex_file.name]] * 2 
 
-    print("Accidentally here")
     raise LaTeXError("Neither latexmk nor pdflatex found")
 
 def run_command(cmd, cwd, env, timeout):
