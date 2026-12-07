@@ -22,7 +22,7 @@ def main():
     parser.add_argument("-m", "--model")
     args = parser.parse_args()
 
-    tex_file = Path(args.file)
+    tex_file = Path(args.file).resolve()
     if not tex_file.is_file():
         sys.exit(f"File {tex_file} not found")
 
@@ -56,7 +56,9 @@ def main():
             fixed, totals = fix(paper_data, model)
         except Exception as new_error:
             # something went wrong with feXit
-            print("feXit fecked it up")
+            print()
+            print("*"*50)
+            print("feXit fecked it")
             print(str(new_error))
             return 1
         else:
@@ -66,13 +68,19 @@ def main():
                 # or the agent edited after a successful pdf
                 try:
                     compile_pdf(tex_file)
+                    print()
+                    print("*"*50)
                     print("feXit fixed it")
                     return 0
                 except LaTeXError as e_again:
-                    print("feXit fecked it up")
+                    print()
+                    print("*"*50)
+                    print("feXit fecked it")
                     print(str(e_again))
                     summarise_usage(totals)
                     return 1
+            print()
+            print("*"*50)
             print("feXit fixed it")
             summarise_usage(totals)
             return 0
@@ -95,7 +103,7 @@ def fix(paper_data, model_slug):
 
     log_event(log_file, "startup")
     messages = []
-    totals = {"total_input_tokens": 0, "total_output_tokens": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
+    totals = {"total_input_tokens": 0, "total_output_tokens": 0, "cost": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
 
     copy_tex_file = (f"{source.stem}_original{source.suffix}")
     shutil.copy(source, source_dir / copy_tex_file)
@@ -127,6 +135,7 @@ def summarise_usage(totals):
     text = {
         "total_input_tokens": "Total input tokens",
         "total_output_tokens": "Total output tokens",
+        "cost": "Total cost",
         "model_calls": "Model calls",
         "tool_calls": "Tool calls",
         "compiles": "LaTeX builds"

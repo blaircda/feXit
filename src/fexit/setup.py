@@ -52,7 +52,7 @@ def call(model_slug, system, messages, tools, log_file):
         raise 
 
     status = r.status
-    usage = {"input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens, "reported_cost": getattr(r.usage, "cost", None)} 
+    usage = {"input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens, "cost": getattr(r.usage, "cost", None)} 
     # full logging
     log_event(log_file, "model_call", response=r)
     # shorter logging

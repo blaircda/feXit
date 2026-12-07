@@ -35,8 +35,10 @@ def run_agent_loop(model_slug, messages, paper_data, totals, log_file, max_itera
         if usage:
             totals["total_input_tokens"] += usage.input_tokens
             totals["total_output_tokens"] += usage.output_tokens
+            totals["cost"] += usage.cost
             print(f"[Input tokens] {usage.input_tokens}")
             print(f"[Output tokens] {usage.output_tokens}")
+            print(f"[Cost] {usage.cost}")
         
         append_output(messages, output)
         tool_calls = [
@@ -102,7 +104,7 @@ def call_function(name, args_json, tex_file, log_file):
     if name not in functions :
         return f"Error: unknown function {name}. Allowed functions are {', '.join(functions)}"
 
-    tex_logfile = f"{tex_file.stem}.log"
+    tex_logfile = tex_file.resolve().with_suffix(".log")
 
     try:
         args = json.loads(args_json or "{}")

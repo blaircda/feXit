@@ -44,10 +44,13 @@ def compile_pdf(tex_file):
     """
     tex_file_dir = tex_file.resolve().parent
 
-
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        
+
+        # remove old log files
+        for d in (tmp, tex_file_dir):
+            (d / f"{tex_file.stem}.log").unlink(missing_ok=True)
+    
         tex_env = {
         "PATH": os.environ["PATH"],   # so latexmk and pdflatex can be found
         "HOME": str(tmp),             
@@ -62,17 +65,21 @@ def compile_pdf(tex_file):
         for command in commands:
             try:
                 rc, std_out, std_err = run_command(command, tmp, tex_env, 60)
+                log_file = tmp / f"{tex_file.stem}.log"
+                if log_file.is_file():
+                    shutil.copy(log_file, tex_file_dir ) 
+
             except subprocess.TimeoutExpired as e:
                 raise LaTeXError("Building pdf failed: timed out after 60s") from e
                
             if rc != 0:
                 err = LaTeXError(f"Building pdf failed ({command[0]} exit code {rc})")
                 log_file = tmp / f"{tex_file.stem}.log"
-    
                 if log_file.is_file():
-                    shutil.copy(log_file, tex_file_dir ) # make a copy to try to fix
                     log_message = extract_error_from_log(log_file)
                     err.log = log_message
+                else:
+                    err.log = "No log file produced"
                 raise err
             else:
                 print(f"Building {tex_file} to pdf succeeded")
