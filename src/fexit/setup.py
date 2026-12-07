@@ -52,7 +52,10 @@ def call(system, messages, tools, log_file):
 
     status = r.status
     usage = {"input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens, "reported_cost": getattr(r.usage, "cost", None)} 
-    log_event(log_file, "model_call", output = r.output, usage = r.usage) 
+    # full logging
+    log_event(log_file, "model_call", response=r)
+    # shorter logging
+    #log_event(log_file, "model_call", output = r.output, usage = r.usage) 
 
     if status != "completed":
         if r.incomplete_details:

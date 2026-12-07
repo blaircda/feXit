@@ -32,8 +32,8 @@ def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
                 print("[Function call]", item["name"], item["arguments"])
                 
         if usage:
-            totals["input_tokens"] += usage.input_tokens
-            totals["output_tokens"] += usage.output_tokens
+            totals["total_input_tokens"] += usage.input_tokens
+            totals["total_output_tokens"] += usage.output_tokens
             print(f"[Input tokens] {usage.input_tokens}")
             print(f"[Output tokens] {usage.output_tokens}")
         
@@ -126,7 +126,7 @@ def call_function(name, args_json, tex_file, log_file):
     except Exception as e:
         result_str = json.dumps({"error": f"{type(e).__name__}: {e}"})
 
-    log_event(log_file, "tool_call", name=name, args=args, result = result_str)
+    log_event(log_file, "tool_call", name=name, args=args, result=result_str)
     return result_str
 
 def summarise_item(item):

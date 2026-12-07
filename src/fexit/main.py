@@ -39,7 +39,6 @@ def main():
             sys.exit(str(e))
     else:
         model = "openrouter/free"
-
     
     try:
         compile_pdf(tex_file)
@@ -92,7 +91,7 @@ def fix(paper_data):
 
     log_event(log_file, "startup")
     messages = []
-    totals = {"input_tokens": 0, "output_tokens": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
+    totals = {"total_input_tokens": 0, "total_output_tokens": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
 
     copy_tex_file = (f"{source.stem}_original{source.suffix}")
     shutil.copy(source, source_dir / copy_tex_file)
@@ -138,8 +137,6 @@ def check_model_exists(model):
       api_key=os.getenv("OPENROUTER_API_KEY"),
     )
     info = client.get(f"/model/{model}", cast_to=object)
-    print(info)
-
     
 if __name__ == "__main__":
     main()
