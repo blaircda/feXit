@@ -13,7 +13,6 @@ def run_agent_loop(messages, paper_data, totals, log_file, max_iterations = 50):
     tools = TOOL_LIST
     success = False # assume the build has failed until notified otherwise
 
-
     tex_file = paper_data["source"]
     
     for step in range(1,max_iterations+1):

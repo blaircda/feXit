@@ -1,11 +1,12 @@
 from pathlib import Path
 from dotenv import load_dotenv
-import datetime, argparse, shutil, sys
+import datetime, argparse, shutil, sys, os
 from fexit.agent_loop import run_agent_loop
 from fexit.setup import log_event
 from fexit.compile import compile_pdf
 from fexit.errors import LaTeXError
 from fexit.paths import LOGS_DIR
+import openai
 
 load_dotenv()
 
@@ -105,11 +106,21 @@ def summarise_usage(totals):
     for k,v in totals.items():
         print(f"{text[k]:<10} {v:<10}")
 
+def check_model_exists(model):
+    client = openai.OpenAI(
+      base_url="https://openrouter.ai/api/v1",
+      api_key=os.getenv("OPENROUTER_API_KEY"),
+    )
+    info = client.get(f"/model/{model}", cast_to=object)
+    print(info)
+
+    
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("file")
     #parser.add_argument("-q", "--quietly", action = "store_true")
+    parser.add_argument("-m", "--model")
     args = parser.parse_args()
 
     file = Path(args.file)
@@ -119,4 +130,12 @@ if __name__ == "__main__":
     if file.suffix != ".tex":
         sys.exit(f"{file} is not a .tex file")
 
-    main(file)
+    model = args.model
+    try:
+        check_model_exists(model)
+    except openai.NotFoundError as e:
+        sys.exit(f"Model {model} not found")
+    except openai.APIError as e:
+        sys.exit(str(e))
+    else:
+        pass#main(file)
