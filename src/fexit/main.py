@@ -2,19 +2,63 @@ from pathlib import Path
 from dotenv import load_dotenv
 import datetime, argparse, shutil, sys, os
 from fexit.agent_loop import run_agent_loop
-from fexit.setup import log_event
+from fexit.setup import log_event, check_model_exists
 from fexit.compile import compile_pdf
 from fexit.errors import LaTeXError
 from fexit.paths import LOGS_DIR
+from fexit.tools import TOOL_LIST
 import openai
 
 load_dotenv()
+
+def compile_and_fix(tex_file, model):
+    """
+    try to compile
+    if not successful, send error to agent loop
+    """
+    try: # check if the tex file is actually ok
+        compile_pdf(tex_file)
+    except LaTeXError as e: # if not grab the error details
+        try:
+            paper_data = {
+                "source": tex_file,
+                "error": str(e),
+                "log_file_extract": e.log
+            }
+            # now set the model to use and exit if not present
+            if model is not None:
+                try:
+                    check_model_exists(model)
+                except openai.NotFoundError as e:
+                    sys.exit(f"Model {model} not found")
+                except openai.APIError as e:
+                    sys.exit(str(e))
+            else: # default model choice
+                model = "openrouter/free"
+            fixed, totals = fix(paper_data, model)
+        except Exception as new_error: # something went wrong with feXit
+            message = "feXit fecked it\n"+str(new_error)
+            return False, message, None
+        else: #fexit returned 
+            if not fixed:
+                # if fixed is false either no pdf was produced
+                # or the agent edited after a successful pdf
+                try:
+                    compile_pdf(tex_file)
+                    return True, "feXit fixed it", totals
+                except LaTeXError as new_error:
+                    message = "feXit fecked it\n"+str(new_error)
+                    return False, message, totals
+            else:
+                return True, "feXit fixed it", totals
+    else:
+        return True, "Paper compiles already - no need to feXit", None
+
 
 def main():
     """
     main fexit function
     """
-
     # parsing
     parser = argparse.ArgumentParser()
     parser.add_argument("file")
@@ -28,65 +72,20 @@ def main():
 
     if tex_file.suffix != ".tex":
         sys.exit(f"{tex_file} is not a .tex file")
-    
-    try:
-        # check if the tex file is actually ok
-        compile_pdf(tex_file)
-    except LaTeXError as e:
-        # if not grab the error details
-        try:
-            paper_data = {
-                "source": tex_file,
-                "error": str(e),
-                "log_file_extract": e.log
-            }
 
-            # now set the model to use and exit if not present
-            model = args.model
-            if model is not None:
-                try:
-                    check_model_exists(model)
-                except openai.NotFoundError as e:
-                    sys.exit(f"Model {model} not found")
-                except openai.APIError as e:
-                    sys.exit(str(e))
-            else:
-                # default model choice
-                model = "openrouter/free"
-            fixed, totals = fix(paper_data, model)
-        except Exception as new_error:
-            # something went wrong with feXit
-            print()
-            print("*"*50)
-            print("feXit fecked it")
-            print(str(new_error))
-            return 1
-        else:
-            # fexit returned 
-            if not fixed:
-                # if fixed is false either no pdf was produced
-                # or the agent edited after a successful pdf
-                try:
-                    compile_pdf(tex_file)
-                    print()
-                    print("*"*50)
-                    print("feXit fixed it")
-                    return 0
-                except LaTeXError as e_again:
-                    print()
-                    print("*"*50)
-                    print("feXit fecked it")
-                    print(str(e_again))
-                    summarise_usage(totals)
-                    return 1
-            print()
-            print("*"*50)
-            print("feXit fixed it")
-            summarise_usage(totals)
-            return 0
-    else:
-        print("Paper compiles already - no need to feXit")
+    model = args.model
+    success, message, totals =compile_and_fix(tex_file, model)
+    print()
+    print("*"*50)
+    print(message)
+
+    if totals is not None:
+        summarise_usage(totals)
+        
+    if success:
         return 0
+    else:
+        return 1
 
 def fix(paper_data, model_slug):
     """
@@ -101,7 +100,8 @@ def fix(paper_data, model_slug):
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
     log_file = LOGS_DIR / f"fexit_{source.stem}_{t}.jsonl"
 
-    log_event(log_file, "startup")
+    tools = [t["name"] for t in TOOL_LIST]
+    log_event(log_file, "start", tex_file = f"{source.name}", model= model_slug, tools = tools)
     messages = []
     totals = {"total_input_tokens": 0, "total_output_tokens": 0, "cost": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
 
@@ -126,12 +126,14 @@ def fix(paper_data, model_slug):
         end_reason = f"{type(e).__name__}: {str(e)}"
         raise LaTeXError(end_reason)
     finally:
-        log_event(log_file, "finished", reason=end_reason, **totals)
+        log_event(log_file, "end", reason=end_reason, **totals)
 
     return success, totals
 
 def summarise_usage(totals):
-
+    """
+    print usage nicely
+    """
     text = {
         "total_input_tokens": "Total input tokens",
         "total_output_tokens": "Total output tokens",
@@ -146,13 +148,6 @@ def summarise_usage(totals):
     for k,v in totals.items():
         print(f"{text[k]:<10} {v:<10}")
 
-def check_model_exists(model):
-    client = openai.OpenAI(
-      base_url="https://openrouter.ai/api/v1",
-      api_key=os.getenv("OPENROUTER_API_KEY"),
-    )
-    info = client.get(f"/model/{model}", cast_to=object)
-    
 if __name__ == "__main__":
     main()
 

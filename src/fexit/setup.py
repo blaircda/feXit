@@ -25,6 +25,10 @@ def client():
       api_key=os.getenv("OPENROUTER_API_KEY"),
     )
 
+def check_model_exists(model):
+    info = client().get(f"/model/{model}", cast_to=object)
+
+
 def call(model_slug, system, messages, tools, log_file):
     """
     Call LLM via API
