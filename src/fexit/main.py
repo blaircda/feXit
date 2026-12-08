@@ -34,7 +34,7 @@ def compile_and_fix(tex_file, model, log_locally):
                 except openai.APIError as e:
                     sys.exit(str(e))
             else: # default model choice
-                model = "openrouter/free"
+                model = "nvidia/nemotron-3.5-super-vl:free"
             fixed, totals = fix(paper_data, model, log_locally)
         except Exception as new_error: # something went wrong with feXit
             message = "feXit fecked it\n"+str(new_error)
