@@ -226,4 +226,4 @@ __marimo__/
 logs/
 files/
 samples/
-evals/
+evals/runs/*.jsonl

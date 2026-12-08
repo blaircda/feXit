@@ -16,6 +16,8 @@ Use edit_tex_file to edit the .tex file by string replacement.
 Use build_pdf to attempt to build the pdf.
 
 The pdf is built using `pdflatex -interaction=nonstopmode -no-shell-escape -halt-on-error` (via latexmk if present). This cannot be changed. Due to these settings, only 1 error at a time will appear in the log file.
+
+Only fix issues that affect compilation - do not modify or correct the actual the content of the paper: ignore typos, seemingly incorrect equations and other textual or mathematical inconsistencies. Focus only on what needs to be changed to build the pdf.
 """
 
 @functools.cache

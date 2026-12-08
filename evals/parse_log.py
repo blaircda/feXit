@@ -40,18 +40,23 @@ def read_and_summarise(log_file, summary, print_traj, save_traj):
 
     tools = events[0].get("tools")
     model = events[0]["model"]
+    file = events[0]["tex_file"]
     tool_usage = { t: 0 for t in tools}
     dt_start = datetime.fromisoformat( events[0]["t"] )
     dt_end = datetime.fromisoformat( events[-1]["t"] )
 
+    status = events[-1].get("reason", "error")
+
     total_usage = {
+        "File": file,
         "Model": model,
         "Input tokens": 0,
         "Output tokens": 0,
         "Cost": 0,
         "Time":  (dt_end-dt_start).total_seconds(),
         "Model calls":0,
-        "Tool calls": 0
+        "Tool calls": 0,
+        "Status": status
     }
 
     nice_traj = []
@@ -97,14 +102,14 @@ def read_and_summarise(log_file, summary, print_traj, save_traj):
             if new:
                 w.writeheader()
             w.writerow(log_data)
-
-
     return 
 
 def print_data_summary(totals, tools):
     print("SUMMARY")
     print("-"*40)
-    print(f"{'Model used:':<12}{totals['Model']}")
+    print(f"{'File:':<15}{totals['File']}")
+    print(f"{'Outcome:':<15}{totals['Status']}")
+    print(f"{'Model used:':<15}{totals['Model']}")
     print(f"{'Input tokens:':<15}{totals['Input tokens']}")
     print(f"{'Output tokens:':<15}{totals['Input tokens']}")
     print(f"{'Cost:':<15}${totals['Cost']}")
@@ -114,7 +119,6 @@ def print_data_summary(totals, tools):
     print(f"Tool call breakdown:")
     for k,v in tools.items():
         print(f"{k:<15}{v}")
-
 
 def summarise_event(event):
     event_data = []

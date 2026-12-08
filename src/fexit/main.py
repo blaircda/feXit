@@ -11,7 +11,7 @@ import openai
 
 load_dotenv()
 
-def compile_and_fix(tex_file, model):
+def compile_and_fix(tex_file, model, log_locally):
     """
     try to compile
     if not successful, send error to agent loop
@@ -35,7 +35,7 @@ def compile_and_fix(tex_file, model):
                     sys.exit(str(e))
             else: # default model choice
                 model = "openrouter/free"
-            fixed, totals = fix(paper_data, model)
+            fixed, totals = fix(paper_data, model, log_locally)
         except Exception as new_error: # something went wrong with feXit
             message = "feXit fecked it\n"+str(new_error)
             return False, message, None
@@ -64,6 +64,7 @@ def main():
     parser.add_argument("file")
     #parser.add_argument("-q", "--quietly", action = "store_true")
     parser.add_argument("-m", "--model")
+    parser.add_argument("-l", "--log_locally", action="store_true")
     args = parser.parse_args()
 
     tex_file = Path(args.file).resolve()
@@ -73,8 +74,10 @@ def main():
     if tex_file.suffix != ".tex":
         sys.exit(f"{tex_file} is not a .tex file")
 
+    log_locally = args.log_locally
+
     model = args.model
-    success, message, totals =compile_and_fix(tex_file, model)
+    success, message, totals =compile_and_fix(tex_file, model, log_locally)
     print()
     print("*"*50)
     print(message)
@@ -87,7 +90,7 @@ def main():
     else:
         return 1
 
-def fix(paper_data, model_slug):
+def fix(paper_data, model_slug, log_locally):
     """
     Runs an agent to fix the paper specified by paper_data
     """
@@ -95,10 +98,12 @@ def fix(paper_data, model_slug):
 
     source_dir = source.resolve().parent
 
-    t = f"{datetime.datetime.now():%Y%m%d-%H%M%S}"
-
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
-    log_file = LOGS_DIR / f"fexit_{source.stem}_{t}.jsonl"
+    if log_locally:
+        log_file = source_dir / f"fexit_{source.stem}.jsonl"
+    else:
+        t = f"{datetime.datetime.now():%Y%m%d-%H%M%S}"
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        log_file = LOGS_DIR / f"fexit_{source.stem}_{t}.jsonl"
 
     tools = [t["name"] for t in TOOL_LIST]
     log_event(log_file, "start", tex_file = f"{source.name}", model= model_slug, tools = tools)
@@ -109,6 +114,7 @@ def fix(paper_data, model_slug):
     shutil.copy(source, source_dir / copy_tex_file)
 
     print("*"*50)
+    print(f"Copy of original file saved as {copy_tex_file}")
     print("feXit launching agent with message:\n")
     start = f"Please fix the error in the LaTeX file. The error message from the build_pdf function was:\n{paper_data['error']}\nThe relevant part of the .log file was:\n{paper_data['log_file_extract']}"
     print(start)
@@ -123,7 +129,8 @@ def fix(paper_data, model_slug):
         else:
             end_reason = "failure"
     except Exception as e:
-        end_reason = f"{type(e).__name__}: {str(e)}"
+        end_reason = "error"
+        end_reason_details = f"{type(e).__name__}: {str(e)}"
         raise LaTeXError(end_reason)
     finally:
         log_event(log_file, "end", reason=end_reason, **totals)
