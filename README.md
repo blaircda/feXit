@@ -2,12 +2,12 @@
 feXit (pronounced "feck-it") is a LaTeX compiler with an AI agent inside
 It can fix errors in a single file. 
 The original version lives inside the pdf building pipeline of [snrXvAI](https://blaircda.github.io/snrXvAI/).
-This version is a standalone. Work in progress.
+This version is a standalone. Work in progress. 
 # Usage
 
 `fexit file.tex -m model_slug`
 
-where `model_slug` is an OpenRouter model identifier, e.g. `nvidia/nemotron-3.5-super-vl:free` (the default) 
+where `model_slug` is an OpenRouter model identifier, e.g. `nvidia/nemotron-3.5-super-vl:free` (the default). 
 
 `fexit` attempts to compile `file.tex` using `latexmk`/ `pdflatex` 
 If `file.pdf` is not produced, it runs a custom agent loop with calls to the specified model. The agent has access to 4 tools:
@@ -23,7 +23,11 @@ The agent loop terminates after a specified number of iterations, or if the agen
 
 # Evaluations
 
-A small experiment with 3 broken files (see `evals/files`) and various models gave the following data. All values are averages over 3 trials per file.
+Here is a snapshot of my experimentation with which model to use. Ideally you want to choose something cheap (if not free) and efficient (hence quick).
+
+My rough estimation of the amount of time it takes me to chase down and fix a minor .tex error and recompile would be of the order of 2-10s.
+
+I did a small experiment with 3 broken files (see `evals/files`) requiring respectively 1, 2 and 3 fixes of varying complexity. Trialling various inexpensive models gave the following data. All values are averages over 3 trials per file.
 
 | Model                             | Success rate | Time (s) | Cost ($) | Input tokens | Output tokens | Model calls | Tool calls |
 | :-------------------------------- | -----------: | -------: | -------: | -----------: | ------------: | ----------: | ---------: |
