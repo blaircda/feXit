@@ -1,5 +1,5 @@
 # feXit 
-feXit (pronounced "feck-it") is a LaTeX compiler with an AI agent inside
+feXit (pronounced "feck-it") is a LaTeX compiler with an AI agent inside.
 It can fix errors in a single file. 
 The original version lives inside the pdf building pipeline of [snrXvAI](https://blaircda.github.io/snrXvAI/).
 This version is a standalone. Work in progress. 
@@ -67,3 +67,9 @@ I realize I'm stuck in a loop. Let me just directly call the edit tool with my b
 5) Time outs. The Flint trials tended to time out. The openrouter/free trials, which can select a different free model in each call, also tended to be very slow.
 
 Limitations: I have not controlled for provider or reasoning effort.
+
+Note success rate here is equivalent to the pass@1 metric.
+
+
+![Cost and success](evals/img/eval_cost_success.png)![Time and success](evals/img/eval_time_success.png)
+![Cost and time](evals/img/eval_cost_time.png)
