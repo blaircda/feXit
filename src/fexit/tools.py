@@ -89,18 +89,18 @@ def read_file(path, start, end):
 def edit_file(path, old_string, new_string):
     """Edit the contents of a file. Returns error string if not found."""
     if old_string == "":
-        return f"Error: {old_string} is empty; use write_file to create files"
+        return f"Error: {old_string} is empty"
     try:
         text = Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
-        return f"Error: file not found: {path}"
+        return f"Error: file not found: {path.name}"
     count = text.count(old_string)
     if count == 0:
-        return f"Error: {repr(old_string)} not found in {path}. Read {path} again."
+        return f"Error: {repr(old_string)} not found in {path.name}. Read file again."
     if count > 1:
-        return f"Error: {repr(old_string)} matched {count} times in {path}; include more surrounding lines so it is unique"
+        return f"Error: {repr(old_string)} matched {count} times in {path.name}; include more surrounding lines so it is unique"
     Path(path).write_text(text.replace(old_string, new_string, 1), encoding="utf-8") 
-    return f"Edited {path}"
+    return f"Edited {path.name}"
 
 
 
