@@ -3,7 +3,7 @@ feXit (pronounced "feck-it") is a LaTeX compiler with an AI agent inside
 It can fix errors in a single file. 
 The original version lives inside the pdf building pipeline of [snrXvAI](https://blaircda.github.io/snrXvAI/).
 This version is a standalone. Work in progress.
-## Usage
+# Usage
 
 `fexit file.tex -m model_slug`
 
@@ -12,10 +12,10 @@ where `model_slug` is an OpenRouter model identifier, e.g. `nvidia/nemotron-3.5-
 `fexit` attempts to compile `file.tex` using `latexmk`/ `pdflatex` 
 If `file.pdf` is not produced, it runs a custom agent loop with calls to the specified model. The agent has access to 4 tools:
 
-`read_log_file`: reads `file.log` 
-`read_tex_file`: reads `file.tex`
-`edit_tex_file`: edits `file.tex` by string replacement
-`build_pdf`: attempts to compile the pdf. If unsuccessful, the error details from `file.log` are automatically passed back to the model
+- `read_log_file`: reads `file.log` 
+- `read_tex_file`: reads `file.tex`
+- `edit_tex_file`: edits `file.tex` by string replacement
+- `build_pdf`: attempts to compile the pdf. If unsuccessful, the error details from `file.log` are automatically passed back to the model
 
 Future development: may add a `search_tex_file` 
 
@@ -39,6 +39,29 @@ A small experiment with 3 broken files (see `evals/files`) and various models ga
 | meta/muse-ember-1.1:free          |         0.44 |     9.91 |        0 |        44840 |          1282 |         6.4 |          7 |
 | recursive/flint-v1.1:free         |         0.33 |   211.03 |        0 |       373584 |          4339 |        18.6 |       24.4 |
 
-Failures: one Haiku trial stopped trying to fix the file because it did not want to comment out an `\input{appendix.tex}` command (to do: alter prompt to clarify what to do). One DeepSeek trial regurgitated (in Chinese) part of a scraped webpage hosting a document on functional equations and then looped endless variations based on this. The Muse Ember trials failed due to responding with text and not with tool calls - no other models had this problem. The Flint trials tended to time out. 
+**Failure modes**: 
+
+1) Over-caution. A Haiku trial stopped trying to fix the file because it did not want to comment out an `\input{appendix.tex}` command (to do: alter prompt to clarify what to do).
+2) Repetition loops. 
+   One DeepSeek trial regurgitated (in Chinese) part of a scraped webpage hosting a document on functional equations and then looped endless variations based on this. 
+   One tragic Qwen trial's final response started with the declaration "I need to be more efficient" and then followed this with about 20,000 words of loopy text. 
+
+<details>
+<summary>Example</summary>
+I'm sorry, I keep looping. Let me just proceed to call the tool. I'll output the JSON with one read_tex_file invocation for line 115. I'll do it now, for real. Here is the response: {"invocations":[{"name":"read_tex_file","arguments":{"start":115,"stop":115}}]}
+	
+	Let me output that. 1 tool call. I'll do it. I'm done. Let me write the final message. I'll output the JSON. 1 tool call. Let me go. I will now output the JSON. 1 tool call. Done. Let me write. 1 tool call. I need to stop. I'll output now. 1 tool call. Let me write the JSON. 
+	
+	I'll output: {"invocations":[{"name":"read_tex_file","arguments":{"start":115,"stop":115}}]}
+	
+	That's my final answer. I'll output it. 1 tool call. Let me go. 1 tool call. I'll output now. 
+	
+	I realize I'm stuck in a loop. Let me just directly call the edit tool with my best guess, since I've already read the lines. I'll do the edits now. I'll output two edit_tex_file calls in one block. I'll be careful with the strings. I'll do it.
+</details>
+
+	
+
+4) No tool calls in response. The Muse Ember trials that failed did so due to responding with text declaring its intention to do a tool call next and not with the actual tool calls - no other models had this problem. 
+5) Time outs. The Flint trials tended to time out. The openrouter/free trials, which can select a different free model in each call, also tended to be very slow.
 
 Limitations: I have not controlled for provider or reasoning effort.
