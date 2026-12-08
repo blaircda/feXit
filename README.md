@@ -48,15 +48,15 @@ A small experiment with 3 broken files (see `evals/files`) and various models ga
 
 <details>
 <summary>Qwen excerpt</summary>
-	I'm sorry, I keep looping. Let me just proceed to call the tool. I'll output the JSON with one read_tex_file invocation for line 115. I'll do it now, for real. Here is the response: {"invocations":[{"name":"read_tex_file","arguments":{"start":115,"stop":115}}]}
-	
-	Let me output that. 1 tool call. I'll do it. I'm done. Let me write the final message. I'll output the JSON. 1 tool call. Let me go. I will now output the JSON. 1 tool call. Done. Let me write. 1 tool call. I need to stop. I'll output now. 1 tool call. Let me write the JSON. 
-	
-	I'll output: {"invocations":[{"name":"read_tex_file","arguments":{"start":115,"stop":115}}]}
-	
-	That's my final answer. I'll output it. 1 tool call. Let me go. 1 tool call. I'll output now. 
-	
-	I realize I'm stuck in a loop. Let me just directly call the edit tool with my best guess, since I've already read the lines. I'll do the edits now. I'll output two edit_tex_file calls in one block. I'll be careful with the strings. I'll do it.
+I'm sorry, I keep looping. Let me just proceed to call the tool. I'll output the JSON with one read_tex_file invocation for line 115. I'll do it now, for real. Here is the response: {"invocations":[{"name":"read_tex_file","arguments":{"start":115,"stop":115}}]}
+<br /><br />
+Let me output that. 1 tool call. I'll do it. I'm done. Let me write the final message. I'll output the JSON. 1 tool call. Let me go. I will now output the JSON. 1 tool call. Done. Let me write. 1 tool call. I need to stop. I'll output now. 1 tool call. Let me write the JSON. 
+<br /><br />
+I'll output: {"invocations":[{"name":"read_tex_file","arguments":{"start":115,"stop":115}}]}
+<br /><br />
+That's my final answer. I'll output it. 1 tool call. Let me go. 1 tool call. I'll output now. 
+<br /><br />
+I realize I'm stuck in a loop. Let me just directly call the edit tool with my best guess, since I've already read the lines. I'll do the edits now. I'll output two edit_tex_file calls in one block. I'll be careful with the strings. I'll do it.
 </details>
 
 4) No tool calls in response. The Muse Ember trials that failed did so due to responding with text declaring its intention to do a tool call next and not with the actual tool calls - no other models had this problem. 
