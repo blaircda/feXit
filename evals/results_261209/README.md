@@ -94,7 +94,7 @@ Averaged across all 10 files, sorted by success rate (descending) and then time 
 **Average time and cost comparison for all models**
 ![Cost vs time](img/eval_time_cost.png)
 
-**Average time vs cost and Pareto frontier for models excluding the openrouter/free time outlier and nemotron nitro cost outliers**
+**Average time vs cost and Pareto frontier for models excluding the outliers (openrouter/free, nemotron:nitro) for a clearer picture**
 
 ![Pareto time against cost](img/eval_pareto_zoom.png)
 
