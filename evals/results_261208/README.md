@@ -1,3 +1,5 @@
+### Setup
+
 3 broken files:
 
 | File               | Source                                                | Errors                                                                                        |
@@ -6,7 +8,37 @@
 | `generated.tex`    | Gemini via snrXvAI                                    | Missing tikz library. Incorrect environment \begin{1}                                         |
 | `broken_paper.tex` | Paper written by me with deliberate errors introduced | Typo `\partial_\aalpha`. Input of non-existent file `appendix.tex`. Missing `amsymb` package. |
 
-Trialling various inexpensive models gave the following data. All values are averages over 3 trials per file.
+I trialled various inexpensive models, 3 trials per file above.
+### Summary
+
+Total feXit trials: 99
+Total failures: 7
+Total errors: 7
+Success rate: 0.86
+Total cost of trials: $0.14
+Average cost per trial: $0.0014
+Average time per trial: 41.74s
+Average time per trial (excl. errors): 28.25s
+
+### File breakdown
+
+For successful trials:
+
+| File             |        Mean edits |        Min edits |        Max edits |
+| :--------------- | ----------------: | ---------------: | ---------------: |
+| broken-paper.tex |               3.3 |                3 |                8 |
+| generated.tex    |               3.1 |                2 |                5 |
+| test.tex         |               1.2 |                1 |                3 |
+| **File**         | **Mean time (s)** | **Min time (s)** | **Max time (s)** |
+| broken-paper.tex |             34.13 |            12.94 |           168.86 |
+| generated.tex    |             34.27 |            10.75 |           222.69 |
+| test.tex         |             18.88 |             4.01 |              278 |
+| **File**         | **Mean cost ($)** | **Min cost ($)** | **Max cost ($**) |
+| broken-paper.tex |            0.0026 |                0 |           0.0248 |
+| generated.tex    |             0.002 |                0 |           0.0064 |
+| test.tex         |            0.0004 |                0 |           0.0012 |
+
+### Model breakdown
 
 | Model                             | Success rate | Time (s) | Cost ($) | Input tokens | Output tokens | Model calls | Tool calls |
 | :-------------------------------- | -----------: | -------: | -------: | -----------: | ------------: | ----------: | ---------: |
@@ -50,5 +82,5 @@ Limitations: I have not controlled for provider or reasoning effort.
 Note success rate here is equivalent to the pass@1 metric.
 
 
-![Cost and success](eval_cost_success.png)![Time and success](eval_time_success.png)
-![Cost and time](eval_cost_time.png)
+![Cost and success](img/eval_cost_success.png)![Time and success](img/eval_time_success.png)
+![Cost and time](img/eval_cost_time.png)
