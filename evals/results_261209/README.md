@@ -1,4 +1,3 @@
-
 # LaTeX Error test suite
 
 Test LaTeX files in [files]
@@ -15,6 +14,7 @@ Test LaTeX files in [files]
 | file8    | Missing tikz library                                             |
 | file9    | Misplaced alignment tab character & in a table environment       |
 | file10   | All of the above                                                 |
+
 ## Summary
 
 Models tested: 10, once on each file
@@ -34,6 +34,7 @@ Average cost per trial: $0.0020
 Average time per trial: 14.46s
 
 Average time per trial (successful only): 12.18s
+
 ## File breakdown
 
 For successful runs:
@@ -72,6 +73,7 @@ For successful runs:
 | file8.tex  |        0.0009 |            0 |       0.0019 |
 | file9.tex  |        0.0007 |            0 |       0.0016 |
 | file10.tex |        0.0039 |            0 |       0.0092 |
+
 ## Model breakdown
 
 Averaged across all 10 files, sorted by success rate (descending) and then time (ascending)
@@ -90,10 +92,10 @@ Averaged across all 10 files, sorted by success rate (descending) and then time 
 | openrouter/free                    |            0.9 |  34.51 | 0      |          24533 |            1192 |           5.8 |          5.8 |
 
 **Average time and cost comparison for all models**
-![Cost vs time][img/eval_time_cost.png]
+![Cost vs time](img/eval_time_cost.png)
 
 **Average time vs cost and Pareto frontier for models excluding the openrouter/free time outlier and nemotron nitro cost outliers**
 
-![Pareto time against cost][img/eval_pareto_zoom.png]
+![Pareto time against cost](img/eval_pareto_zoom.png)
 
 
