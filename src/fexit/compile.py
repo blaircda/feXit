@@ -112,10 +112,15 @@ def compile_pdf(tex_file):
 
         except subprocess.TimeoutExpired as e:
             raise LaTeXError("Building pdf failed: timed out after 60s") from e
-           
+
+        # tidy up
+        extensions = [".aux", ".bbl", ".blg", ".fdb_latexmk", ".fls", ".out", ".toc", ".synctex.gz" ]
+        for ext in extensions:
+            tex_file.with_suffix(ext).unlink(missing_ok=True)
+
         if rc != 0:
             err = LaTeXError(f"Building pdf failed ({command[0]} exit code {rc})")
-            log_file = tex_file_dir / f"{tex_file.stem}.log"
+            log_file = tex_file.with_suffix(".log")
             if log_file.is_file():
                 log_message = extract_error_from_log(log_file)
                 err.log = log_message
@@ -124,7 +129,8 @@ def compile_pdf(tex_file):
             raise err
         else:
             print(f"Building {tex_file} to pdf succeeded")
-                    
+
+            
 def extract_error_from_log(logfile):
     """
     Extracts an error from a logfile to return to the agent

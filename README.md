@@ -71,5 +71,6 @@ Limitations: I have not controlled for provider or reasoning effort.
 Note success rate here is equivalent to the pass@1 metric.
 
 
-![Cost and success](evals/img/eval_cost_success.png)![Time and success](evals/img/eval_time_success.png)
-![Cost and time](evals/img/eval_cost_time.png)
+![Cost and success](evals/results_261208/img/eval_cost_success.png)
+![Time and success](evals/results_261208/img/eval_time_success.png)
+![Cost and time](evals/results_261208/img/eval_cost_time.png)

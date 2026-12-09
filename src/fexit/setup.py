@@ -8,7 +8,7 @@ MODEL = {
     "slug": "nvidia/nemotron-3.5-super-vl:free", "name": "Nemotron 3.5 Super VL"
 }
 
-SYS_INSTRUCTIONS = """Fix a LaTeX file that did not compile.
+SYS_INSTRUCTIONS = """You are an agent whose job is to fix a LaTeX file that did not compile.
 
 Use read_log_file to read the .log file.
 Use read_tex_file to read the .tex file.
@@ -17,7 +17,9 @@ Use build_pdf to attempt to build the pdf.
 
 The pdf is built using `pdflatex -interaction=nonstopmode -no-shell-escape -halt-on-error` (via latexmk if present). This cannot be changed. Due to these settings, only 1 error at a time will appear in the log file.
 
-Only fix issues that affect compilation - do not modify or correct the actual the content of the paper: ignore typos, seemingly incorrect equations and other textual or mathematical inconsistencies. Focus only on what needs to be changed to build the pdf.
+Only fix issues that affect compilation - do not modify or correct the actual the content of the paper: ignore typos, seemingly incorrect equations and other textual or mathematical inconsistencies. Focus only on what needs to be changed to ensure the pdf builds. In case of errors caused by missing files (for instance in an \\input command), simply comment out the command. 
+
+The agent loop terminates when you do not pass a tool call. The loop is non-interactive: the user will see your messages after the fact but cannot respond. 
 """
 
 @functools.cache

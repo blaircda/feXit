@@ -110,7 +110,7 @@ def fix(paper_data, model_slug, log_locally):
     messages = []
     totals = {"total_input_tokens": 0, "total_output_tokens": 0, "cost": 0, "model_calls": 0, "tool_calls": 0, "compiles": 0}
 
-    copy_tex_file = (f"{source.stem}_before_fexit_{source.suffix}")
+    copy_tex_file = (f"{source.stem}_before_fexit{source.suffix}")
     shutil.copy(source, source_dir / copy_tex_file)
 
     print("*"*50)
