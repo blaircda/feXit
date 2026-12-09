@@ -5,7 +5,7 @@ from fexit.tools import TOOL_LIST, read_file, edit_file
 from fexit.compile import compile_pdf
 from fexit.errors import LaTeXError
 
-def run_agent_loop(model_slug, messages, paper_data, totals, log_file, max_iterations = 50):
+def run_agent_loop(model_slug, messages, paper_data, totals, log_file, max_iterations = 100):
     """
     agent loop
     """    

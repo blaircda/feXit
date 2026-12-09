@@ -84,6 +84,7 @@ def read_and_summarise(log_file, summary, print_traj, save_traj):
             trajectory += "\n" + "="*80 + ""
         for k,v in t.items():
             trajectory += f"\n[{k}] {v}"
+    trajectory += "\n"
     # print human readable trajectory
     if print_traj:
         print("\nFULL TRAJECTORY")

@@ -114,7 +114,7 @@ def compile_pdf(tex_file):
             raise LaTeXError("Building pdf failed: timed out after 60s") from e
 
         # tidy up
-        extensions = [".aux", ".bbl", ".blg", ".fdb_latexmk", ".fls", ".out", ".toc", ".synctex.gz" ]
+        extensions = [".aux", ".bbl", ".blg", ".fdb_latexmk", ".fls", ".out", ".synctex.gz", ".toc"]
         for ext in extensions:
             tex_file.with_suffix(ext).unlink(missing_ok=True)
 

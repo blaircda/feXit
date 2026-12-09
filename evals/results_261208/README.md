@@ -12,12 +12,19 @@ I trialled various inexpensive models, 3 trials per file above.
 ### Summary
 
 Total feXit trials: 99
+
 Total failures: 7
+
 Total errors: 7
+
 Success rate: 0.86
+
 Total cost of trials: $0.14
+
 Average cost per trial: $0.0014
+
 Average time per trial: 41.74s
+
 Average time per trial (excl. errors): 28.25s
 
 ### File breakdown

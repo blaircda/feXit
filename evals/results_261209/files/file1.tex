@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,top=2cm,left=2.5cm,right=2.5cm,bottom=2cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amssymb,amsfonts,amsmath,amsthm}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{setspace}
+%\usepackage{nicepackage}
+\onehalfspacing
+\numberwithin{equation}{section}
+\usepackage{tikz}
+\usetikzlibrary{positioning, calc, arrows.meta, snakes}
+\newcommand{\Op}{\mathrm{O}}
+\begin{document}
+
+\title{Working notes}
+\author{Me}
+\date{\today}
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+
+Non-commutative field theories (NCFTs) arise naturally as the low-energy effective field theories describing the worldvolume dynamics of D-branes in the presence of a constant background Neveu-Schwarz--Neveu-Schwarz (NS-NS) two-form field $B_{\mu\nu}$ \cite{Connes:1997cr, Seiberg:1999vs}. In the decouplig limit formulated by Seiberg and Witten, the open-string dynamics is governed by an effective non-commutative Yang-Mills (NCYM) theory where product operations among fields are deformed via the Moyal $\star$-product:
+\begin{equation}
+(f \star g)(x) = \left. \exp\left( \frac{i}{2} \theta^{\mu\nu} \frac{\partial}{\partial x^\mu} \frac{\partial}{\partial y^\nu} \right) f(x) g(y) \right|_{y=x} ,
+\end{equation}
+with the non-commutativity parameter $\theta^{\mu\nu}$ determined by the open-string metric $G_{\mu\nu}$ and the magnetic $B$-field.
+
+A fundamental characteristic of NCFTs on flat space is the UV/IR mixing phenomenon \cite{Minwalla:1999px}. High-momentum modes propagating in non-planar loop diagrams fail to decouple at low energies; instead, they generate quadratic and logarithmic singularities in the infrared limit $p \to 0$, of the form $1/(p \cdot \theta^2 \cdot p)$. This non-local mixing typically spoils the renormalizability of non-supersymmetric NCFTs and leads to phase instabilities such as stripe phase condensation \cite{Gubser:2000cd}.
+
+When D-branes are embedded in orientifold backgrounds—such as type IIA or type IIB string theory compactified on orbifolds with $O$-planes—the discrete orientation-reversing projection $\Omega$ combined with space reflection $\mathcal{I}$ imposes tight algebraic constraints on background fields \cite{Polchinski:1996na}. Specifically, the NS-NS field $B_{\mu\nu}$ transforms as an odd field under the orientifold parity action:
+\begin{equation}
+\Omega \mathcal{I} \, B_{\mu\nu}(x, y) = - B_{\mu\nu}(x, -y) ,
+\end{equation}
+where $x^\mu$ ($\mu = 0, \dots, p$) denote coordinates parallel to the $O_p$-plane and $y^i$ ($i = p+1, \dots, 9$) denote coordinates transverse to it. Consequently, the background $B$-field must vanish identically at the fixed locus $y=0$. This implies that a homogeneous, constant non-commutativity tensor $\theta^{\mu\nu}$ cannot exist globally throughout the entire background.
+
+In this note, we establish the formulation of NCFTs on probe D-branes situated far from an orientifold plane, i.e., at transverse distances $y \gg \sqrt{\alpha'}$. In this asymptotic regime:
+\begin{enumerate}
+    \item The local gauge symmetry on the probe branes is $U(N)$, rather than the orthogonal $SO(N)$ or symplectic $Sp(N)$ groups enforced directly at the orientifold locus $y=0$.
+    \item The non-commutativity parameter $\theta^{\mu\nu}(y)$ is non-vanishing, but inherits a spatial gradient $\partial_i \theta^{\mu\nu}$ driven by the anti-symmetric boundary condition $B_{\mu\nu}(-y) = -B_{\mu\nu}(y)$.
+    \item The fields on the probe brane at $+y$ couple non-locally to field configurations on the mirror image brane at $-y$ via closed-string propagators traversing the bulk distance $2y$.
+\end{enumerate}
+
+We systematically evaluate the non-homogeneous star product and derive the effective probe action using a generalized Seiberg-Witten map. By analyzing one-loop self-energy corrections, we discover that the mirror image sector converts non-planar phase factors into real trigonometric oscillations $\cos(p \cdot \theta \cdot k)$, while the transverse separation $2y$ provides a physical short-distance regulator $e^{-2y|k|}$ in loop momentum space. As a result, the infrared singularities of UV/IR mixing are completely softened far from the orientifold plane.
+
+\section{Comments on orientifold planes}
+
+We'll consider the following definitions
+
+An $\Op{p}{\pm}$-plane is the fixed locus of the involution $\Omega\,\mathcal{I}_{9-p}$,
+with $\mathcal{I}_{9-p}$ reflecting the $9-p$ transverse directions.
+Its Ramond--Ramond charge is $Q_p^{\pm} = \pm\, 2^{p-5}$ in units of the charge of a
+physical $\mathrm{D}p$-brane, and its tension satisfies $T_{\Op{p}{\pm}} = Q_p^{\pm}\,T_{\mathrm{D}p}$.
+Table~\ref{tab:oplanes} lists the planes with $3\le p\le 8$.
+
+\begin{table}[ht]
+  \centering
+  \caption{Orientifold $p$-planes and the gauge groups on $N$ coincident $\mathrm{D}p$-branes
+  (with $2N$ counting images).}
+  \label{tab:oplanes}
+  \begin{tabular}{ccccc}
+    Plane & Transverse space & $Q_p^{\pm}$ & Gauge group on $\Op{p}{-}$ & Gauge group on $\Op{p}{+}$ \\
+    $\mathrm{O}3$ & $\mathbb{R}^6/\mathbb{Z}_2$ & $\pm \tfrac{1}{4}$ & $SO(2N)$ & $USp(2N)$ \\
+    $\mathrm{O}4$ & $\mathbb{R}^5/\mathbb{Z}_2$& $\pm \tfrac{1}{2}$ & $SO(2N)$ & $USp(2N)$ \\
+    $\mathrm{O}5$ & $\mathbb{R}^4/\mathbb{Z}_2$& $\pm 1$ & $SO(2N)$ & $USp(2N)$ \\
+    $\mathrm{O}6$ & $\mathbb{R}^3/\mathbb{Z}_2$& $\pm 2$& $SO(2N)$ & $USp(2N)$ \\
+    $\mathrm{O}7$ & $\mathbb{R}^2/\mathbb{Z}_2$&$\pm 4$ & $SO(2N)$ & $USp(2N)$ \\
+    $\mathrm{O}8$ & $\mathbb{R}/\mathbb{Z}_2$ & $\pm 8$ & $SO(2N)$ & $USp(2N)$ \\
+  \end{tabular}
+\end{table}
+
+
+Now specialise to the following set up  [\textbf{Note: write more details here}]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+    % Draw Orientifold Plane
+    \draw[thick, fill=gray!20, opacity=0.7] (-4,-0.2) rectangle (4,0.2);
+    \node at (4.5,0) {$O3$-plane ($y=0$)};
+    
+    % Draw Probe Branes at +y_0
+    \draw[very thick, NavyBlue] (-3, 2) -- (3, 2);
+    \node[right, NavyBlue] at (3.1, 2) {$N$ Probe D3-branes ($+y_0, \, \theta^{\mu\nu}$);};
+    
+    % Draw Mirror Branes at -y_0
+    \draw[very thick, RedViolet] (-3, -2) -- (3, -2);
+    \node[right, RedViolet] at (3.1, -2) {$N$ Mirror D3-branes ($-y_0, \, -\theta^{\mu\nu}$)};
+    
+    % Transverse Coordinate Axis
+    \draw[->, thick, dashed] (0,-2.8) -- (0,2.8) node[above] {$y$};
+    \node[left] at (0, 2) {$y_0$};
+    \node[left] at (0, -2) {$-y_0$};
+    \node[left] at (0, 0) {$0$};
+    
+    % Closed String Exchange Arrow
+    \draw[<->, thick, ForestGreen, decorate, decoration={snake, amplitude=1.5pt, segment length=6pt}] (0.8, 1.9) -- (0.8, -1.9);
+    \node[right, ForestGreen] at (0.9, 0) {Closed-String Exchange $\Delta y = 2y_0$};
+\end{tikzpicture}
+\caption{Schematic representation of probe D3-branes located at $+y_0$ far from an $O3$-plane, alongside their mirror images at $-y_0$. The background non-commutativity parameter changes sign across the orientifold plane, $\theta^{\mu\nu}(-y_0) = -\theta^{\mu\nu}(y_0)$.}
+\label{fig:orientifold_setup}
+\end{figure}
+
+
+
+\section{Conclusions}
+
+\begin{itemize}
+
+\item Non-commutative field theory is challenging but interesting
+
+\item Our main result is that
+\begin{equation}
+\mathcal{F} \star \mathcal{G} = 1 + \alphaa \mathcal{F}\mathcal{G} 
+\end{equation}
+up to big corrections, where $\alpha$ means the string $\alpha'$.
+
+\end{itemize}
+
+All of this is very promising for future work.
+For instance, what if we let
+
+\begin{equation}
+\mathcal{G} = \exp ( \frac{1}{g_s} S_{\text{instanton}} )
+\end{equation}
+
+
+%\input{appendix.tex}
+
+
+\end{document} 

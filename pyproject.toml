@@ -15,4 +15,4 @@ dependencies = ["python-dotenv", "openai"]  # runtime dependencies
 fexit = "fexit.main:main"
 
 [dependency-groups]
-analysis = ["jupyterlab", "matplotlib", "numpy", "pandas", "tabulate"]
+analysis = ["jupyterlab", "matplotlib", "numpy", "pandas", "tabulate", "adjustText"]
