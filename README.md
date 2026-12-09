@@ -31,13 +31,13 @@ Logs are saved to `$HOME/.feXit/logs` by default or alongside the `.tex` file in
 
 # Evaluations
 
- Snapshots of my development evaluations can be viewed in the [evals directory], focusing on the choice of model to use in the agent and time/cost performance. Ideally you want to choose something cheap (if not free) and efficient (hence quick).
+ Snapshots of my development evaluations can be viewed in the [evals directory](evals), focusing on the choice of model to use in the agent and time/cost performance. Ideally you want to choose something cheap (if not free) and efficient (hence quick).
 
 My rough estimation of the amount of time it takes me to chase down and fix a single minor .tex error and recompile would be of the order of 1-5s. 
 
 ## Evaluation 1: 3 files
 
-[evals/results_261208] for more details
+[evals/results_261208](evals/results_261208) for more details
 
 A small experiment with 3 broken files requiring respectively 1, 2 and 3 fixes of varying complexity. I trialled various inexpensive models with 3 trials per file. Averaging the results lets you compare cost and time with success rate:
 
@@ -46,8 +46,8 @@ A small experiment with 3 broken files requiring respectively 1, 2 and 3 fixes o
 
 ## Evaluation 2: a small LaTeX error test suite
 
-[evals/results_261209]  for more details
+[evals/results_261209](evals/results_261209) for more details
 
 A more systematic experiment: 9 files with a single common LaTeX error and 1 file combining all 9. I dropped the less reliable models from the first evaluation, tweaked the system prompt and the reporting from the file reading functions to give the models more reliable data. Only 2 failures from 100 total trials, and a somewhat useful time vs cost picture:
 
-![Time and cost comparison][evals/results_261209/img/eval_time_cost.png]
+![Time and cost comparison](evals/results_261209/img/eval_time_cost.png)
